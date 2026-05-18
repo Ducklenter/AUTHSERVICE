@@ -9,3 +9,4 @@ redis
 python-dotenv
 pydantic[email]
 pydantic-settings
+bcrypt==4.0.1
