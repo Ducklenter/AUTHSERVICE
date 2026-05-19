@@ -16,9 +16,11 @@ Create and activate a virtual environment
         python -m venv venv
         venv/bin/activate
 
-pip install -r requirements.txt
-docker compose up postgres redis -d
-uvicorn app.main:app --reload --port 8000
+ pip install -r requirements.txt
+ 
+ docker compose up postgres redis -d
+ 
+ uvicorn app.main:app --reload --port 8000
 
 The API is now running at http://localhost:8000/docs
 
