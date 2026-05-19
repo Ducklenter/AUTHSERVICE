@@ -22,3 +22,4 @@ The API is now running at http://localhost:8000/docs
 
 Now you can use the helper functions in AUTHCLIENT to do your stuff
 
+<img width="2560" height="1707" alt="image" src="https://github.com/user-attachments/assets/06f23bc2-84fb-4a3e-b4ca-aad2970c8e85" />
