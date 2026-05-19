@@ -21,3 +21,4 @@ uvicorn app.main:app --reload --port 8000
 The API is now running at http://localhost:8000/docs
 
 Now you can use the helper functions in AUTHCLIENT to do your stuff
+
