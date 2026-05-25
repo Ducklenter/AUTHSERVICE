@@ -9,13 +9,14 @@ Setup
 Clone the repo and open a terminal in the project folder
 
 Create and activate a virtual environment
-    Windows: 
-        python -m venv venv
-        
+Windows: 
+    
+        python -m venv venv  
         venv\Scripts\activate
-    Mac and Linux: 
-        python -m venv venv
         
+Mac and Linux: 
+        
+        python -m venv venv
         venv/bin/activate
 
  pip install -r requirements.txt
