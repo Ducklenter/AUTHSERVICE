@@ -4,7 +4,10 @@ from passlib.context import CryptContext
 from fastapi import Depends, HTTPException, status
 from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
 from app.config import settings
+from app.schemas import TokenResponse
+import redis.asyncio as aioredis
 
+redis_client = aioredis.from_url(settings.REDIS_URL)
 pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
 bearer_scheme = HTTPBearer()
 
@@ -29,6 +32,18 @@ def create_refresh_token(user_id: str) -> str:
         user_id, settings.REFRESH_SECRET,
         settings.REFRESH_TOKEN_EXPIRE_DAYS * 24 * 60
     )
+
+async def create_tokens(user_id: str):
+    access_token  = create_access_token(user_id)
+    refresh_token = create_refresh_token(user_id)
+
+    # Store refresh token in Redis with expiry
+    await redis_client.setex(
+        f"refresh:{user_id}",
+        settings.REFRESH_TOKEN_EXPIRE_DAYS * 86400,
+        refresh_token
+    )
+    return TokenResponse(access_token=access_token, refresh_token=refresh_token)
 
 async def get_current_user(
     credentials: HTTPAuthorizationCredentials = Depends(bearer_scheme)
