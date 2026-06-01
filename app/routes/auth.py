@@ -6,7 +6,7 @@ import redis.asyncio as aioredis
 from app.database import get_db
 from app.models import User
 from app.schemas import RegisterRequest, LoginRequest, TokenResponse, RefreshRequest
-from app.auth import hash_password, verify_password, create_access_token, create_refresh_token
+from app.auth import hash_password, verify_password, create_access_token, create_refresh_token, create_tokens
 from app.config import settings
 from jose import jwt, JWTError
 
@@ -33,16 +33,7 @@ async def login(body: LoginRequest, db: AsyncSession = Depends(get_db)):
     if not user or not verify_password(body.password, user.password_hash):
         raise HTTPException(status_code=401, detail="Invalid credentials")
 
-    access_token  = create_access_token(str(user.id))
-    refresh_token = create_refresh_token(str(user.id))
-
-    # Store refresh token in Redis with expiry
-    await redis_client.setex(
-        f"refresh:{user.id}",
-        settings.REFRESH_TOKEN_EXPIRE_DAYS * 86400,
-        refresh_token
-    )
-    return TokenResponse(access_token=access_token, refresh_token=refresh_token)
+    return await create_tokens(str(user.id))
 
 @router.post("/refresh", response_model=TokenResponse)
 async def refresh(body: RefreshRequest):
@@ -56,11 +47,7 @@ async def refresh(body: RefreshRequest):
     if not stored or stored.decode() != body.refresh_token:
         raise HTTPException(status_code=401, detail="Refresh token expired or revoked")
 
-    new_access  = create_access_token(user_id)
-    new_refresh = create_refresh_token(user_id)
-    await redis_client.setex(f"refresh:{user_id}", settings.REFRESH_TOKEN_EXPIRE_DAYS * 86400, new_refresh)
-
-    return TokenResponse(access_token=new_access, refresh_token=new_refresh)
+    return await create_tokens(user_id)
 
 @router.post("/logout")
 async def logout(body: RefreshRequest):
